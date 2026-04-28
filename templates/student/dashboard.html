@@ -1,0 +1,71 @@
+{% extends "student/base.html" %}
+
+{% block title %}首页 - 校园运动会报名管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>欢迎回来，{{ current_user.name }}！</h1>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-card">
+        <h3>已通过报名</h3>
+        <div class="count">{{ approved_count }}</div>
+    </div>
+    <div class="dashboard-card">
+        <h3>待审核报名</h3>
+        <div class="count">{{ pending_count }}</div>
+    </div>
+</div>
+
+<div class="page-section">
+    <h2>我的报名状态</h2>
+    {% if my_registrations %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>项目名称</th>
+                    <th>项目类型</th>
+                    <th>报名时间</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in my_registrations %}
+                <tr>
+                    <td>{{ reg.event.event_name }}</td>
+                    <td>{{ reg.event.event_type }}</td>
+                    <td>{{ reg.register_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if reg.status == '待审核' %}
+                        <span class="badge badge-pending">{{ reg.status }}</span>
+                        {% elif reg.status == '已通过' %}
+                        <span class="badge badge-approved">{{ reg.status }}</span>
+                        {% else %}
+                        <span class="badge badge-rejected">{{ reg.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>您还没有报名任何项目</p>
+        <a href="{{ url_for('student_events') }}" class="btn btn-primary" style="margin-top: 15px;">去报名</a>
+    </div>
+    {% endif %}
+</div>
+
+<div class="page-section">
+    <h2>快速导航</h2>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <a href="{{ url_for('student_events') }}" class="btn btn-primary">查看可报名项目</a>
+        <a href="{{ url_for('student_my_registrations') }}" class="btn btn-info">查看我的报名</a>
+        <a href="{{ url_for('student_schedule') }}" class="btn btn-success">查看赛程安排</a>
+        <a href="{{ url_for('student_results') }}" class="btn btn-warning">查看比赛成绩</a>
+    </div>
+</div>
+{% endblock %}

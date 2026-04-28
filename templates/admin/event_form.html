@@ -1,0 +1,86 @@
+{% extends "admin/base.html" %}
+
+{% block title %}{% if action == 'add' %}添加项目{% else %}编辑项目{% endif %} - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if action == 'add' %}添加新项目{% else %}编辑项目{% endif %}</h1>
+</div>
+
+<div class="page-section">
+    <div class="form-container">
+        <form method="POST">
+            <div class="form-group">
+                <label for="event_name">项目名称 *</label>
+                <input type="text" id="event_name" name="event_name" required 
+                       value="{{ event.event_name if event else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="event_type">项目类型 *</label>
+                <select id="event_type" name="event_type" required>
+                    <option value="">请选择类型</option>
+                    <option value="田赛" {% if event and event.event_type == '田赛' %}selected{% endif %}>田赛</option>
+                    <option value="径赛" {% if event and event.event_type == '径赛' %}selected{% endif %}>径赛</option>
+                    <option value="集体项目" {% if event and event.event_type == '集体项目' %}selected{% endif %}>集体项目</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="gender">适用性别 *</label>
+                <select id="gender" name="gender" required>
+                    <option value="">请选择</option>
+                    <option value="男" {% if event and event.gender == '男' %}selected{% endif %}>男</option>
+                    <option value="女" {% if event and event.gender == '女' %}selected{% endif %}>女</option>
+                    <option value="男女不限" {% if event and event.gender == '男女不限' %}selected{% endif %}>男女不限</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="max_participants">最大参赛人数 *</label>
+                <input type="number" id="max_participants" name="max_participants" required min="1"
+                       value="{{ event.max_participants if event else 50 }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="location">比赛地点</label>
+                <input type="text" id="location" name="location" 
+                       value="{{ event.location if event else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="event_date">比赛日期</label>
+                <input type="date" id="event_date" name="event_date" 
+                       value="{{ event.event_date.strftime('%Y-%m-%d') if event and event.event_date else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="event_time">比赛时间</label>
+                <input type="time" id="event_time" name="event_time" 
+                       value="{{ event.event_time.strftime('%H:%M') if event and event.event_time else '' }}">
+            </div>
+            
+            <div class="form-group">
+                <label for="status">状态 *</label>
+                <select id="status" name="status" required>
+                    <option value="报名中" {% if event and event.status == '报名中' %}selected{% endif %}>报名中</option>
+                    <option value="已截止" {% if event and event.status == '已截止' %}selected{% endif %}>已截止</option>
+                    <option value="已结束" {% if event and event.status == '已结束' %}selected{% endif %}>已结束</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="description">项目描述</label>
+                <textarea id="description" name="description" rows="3">{{ event.description if event else '' }}</textarea>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    {% if action == 'add' %}添加项目{% else %}保存修改{% endif %}
+                </button>
+                <a href="{{ url_for('admin_events') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

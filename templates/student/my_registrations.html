@@ -1,0 +1,72 @@
+{% extends "student/base.html" %}
+
+{% block title %}我的报名 - 校园运动会报名管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>我的报名</h1>
+</div>
+
+<div class="page-section">
+    <h2>报名记录</h2>
+    
+    {% if registrations %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>项目名称</th>
+                    <th>项目类型</th>
+                    <th>比赛地点</th>
+                    <th>比赛时间</th>
+                    <th>报名时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in registrations %}
+                <tr>
+                    <td>{{ reg.event.event_name }}</td>
+                    <td>{{ reg.event.event_type }}</td>
+                    <td>{{ reg.event.location or '待定' }}</td>
+                    <td>
+                        {% if reg.event.event_date %}
+                        {{ reg.event.event_date.strftime('%Y-%m-%d') }}
+                        {% if reg.event.event_time %}
+                        {{ reg.event.event_time.strftime('%H:%M') }}
+                        {% endif %}
+                        {% else %}
+                        待定
+                        {% endif %}
+                    </td>
+                    <td>{{ reg.register_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if reg.status == '待审核' %}
+                        <span class="badge badge-pending">{{ reg.status }}</span>
+                        {% elif reg.status == '已通过' %}
+                        <span class="badge badge-approved">{{ reg.status }}</span>
+                        {% else %}
+                        <span class="badge badge-rejected">{{ reg.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if reg.status == '待审核' %}
+                        <form action="{{ url_for('cancel_registration', registration_id=reg.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('确定要取消报名吗？')">取消报名</button>
+                        </form>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>您还没有报名任何项目</p>
+        <a href="{{ url_for('student_events') }}" class="btn btn-primary" style="margin-top: 15px;">去报名</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
