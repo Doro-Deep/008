@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+
+{% block title %}录入成绩 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>{% if result %}修改成绩{% else %}录入成绩{% endif %}</h1>
+</div>
+
+<div class="page-section">
+    <h2>报名信息</h2>
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+        <p><strong>学生姓名：</strong>{{ user.name }}</p>
+        <p><strong>学号：</strong>{{ user.username }}</p>
+        <p><strong>班级：</strong>{{ user.class_name or '未填写' }}</p>
+        <p><strong>项目名称：</strong>{{ event.event_name }}</p>
+        <p><strong>项目类型：</strong>{{ event.event_type }}</p>
+    </div>
+</div>
+
+<div class="page-section">
+    <div class="form-container">
+        <form method="POST">
+            <div class="form-group">
+                <label for="score">成绩（数值）</label>
+                <input type="number" id="score" name="score" step="0.01" 
+                       value="{{ result.score if result else '' }}"
+                       placeholder="例如：12.5（秒）、5.2（米）等">
+                <small style="color: #666;">用于自动排名计算</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="score_text">成绩（文本）</label>
+                <input type="text" id="score_text" name="score_text" 
+                       value="{{ result.score_text if result else '' }}"
+                       placeholder="例如：2分30秒、5米20等">
+                <small style="color: #666;">用于显示的文本格式</small>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">
+                    {% if result %}保存修改{% else %}录入成绩{% endif %}
+                </button>
+                <a href="{{ url_for('admin_results') }}" class="btn btn-secondary">取消</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

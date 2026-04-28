@@ -1,0 +1,54 @@
+{% extends "student/base.html" %}
+
+{% block title %}赛程安排 - 校园运动会报名管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>赛程安排</h1>
+</div>
+
+<div class="page-section">
+    <h2>比赛日程</h2>
+    
+    {% if events %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>比赛日期</th>
+                    <th>比赛时间</th>
+                    <th>项目名称</th>
+                    <th>项目类型</th>
+                    <th>比赛地点</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event.event_date.strftime('%Y-%m-%d') if event.event_date else '待定' }}</td>
+                    <td>{{ event.event_time.strftime('%H:%M') if event.event_time else '待定' }}</td>
+                    <td>{{ event.event_name }}</td>
+                    <td><span class="badge badge-info">{{ event.event_type }}</span></td>
+                    <td>{{ event.location or '待定' }}</td>
+                    <td>
+                        {% if event.status == '报名中' %}
+                        <span class="badge badge-open">{{ event.status }}</span>
+                        {% elif event.status == '已截止' %}
+                        <span class="badge badge-closed">{{ event.status }}</span>
+                        {% else %}
+                        <span class="badge badge-finished">{{ event.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>暂无赛程安排</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

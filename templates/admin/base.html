@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}管理员端 - 校园运动会报名管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="logo">⚙️ 管理员后台</div>
+            <div class="nav-links">
+                <a href="{{ url_for('admin_dashboard') }}" class="{% if request.endpoint == 'admin_dashboard' %}active{% endif %}">首页</a>
+                <a href="{{ url_for('admin_events') }}" class="{% if request.endpoint in ['admin_events', 'admin_add_event', 'admin_edit_event'] %}active{% endif %}">项目管理</a>
+                <a href="{{ url_for('admin_registrations') }}" class="{% if request.endpoint == 'admin_registrations' %}active{% endif %}">报名审核</a>
+                <a href="{{ url_for('admin_results') }}" class="{% if request.endpoint in ['admin_results', 'admin_enter_result'] %}active{% endif %}">成绩录入</a>
+                <a href="{{ url_for('admin_rankings') }}" class="{% if request.endpoint == 'admin_rankings' %}active{% endif %}">排名统计</a>
+                <a href="{{ url_for('admin_users') }}" class="{% if request.endpoint == 'admin_users' %}active{% endif %}">用户管理</a>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ current_user.name }} (管理员)</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-sm btn-secondary">退出登录</a>
+            </div>
+        </nav>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script>
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.style.display = 'none';
+                }, 500);
+            });
+        }, 3000);
+    </script>
+</body>
+</html>

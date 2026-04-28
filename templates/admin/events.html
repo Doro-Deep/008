@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+
+{% block title %}项目管理 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>项目管理</h1>
+    <a href="{{ url_for('admin_add_event') }}" class="btn btn-primary">+ 添加新项目</a>
+</div>
+
+<div class="page-section">
+    <h2>所有项目</h2>
+    
+    {% if events %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>项目名称</th>
+                    <th>项目类型</th>
+                    <th>适用性别</th>
+                    <th>报名人数</th>
+                    <th>比赛时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for event in events %}
+                <tr>
+                    <td>{{ event.event_name }}</td>
+                    <td><span class="badge badge-info">{{ event.event_type }}</span></td>
+                    <td>{{ event.gender }}</td>
+                    <td>{{ event.get_current_participants() }} / {{ event.max_participants }}</td>
+                    <td>
+                        {% if event.event_date %}
+                        {{ event.event_date.strftime('%Y-%m-%d') }}
+                        {% if event.event_time %}
+                        {{ event.event_time.strftime('%H:%M') }}
+                        {% endif %}
+                        {% else %}
+                        待定
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if event.status == '报名中' %}
+                        <span class="badge badge-open">{{ event.status }}</span>
+                        {% elif event.status == '已截止' %}
+                        <span class="badge badge-closed">{{ event.status }}</span>
+                        {% else %}
+                        <span class="badge badge-finished">{{ event.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin_edit_event', event_id=event.id) }}" class="btn btn-sm btn-info">编辑</a>
+                        <form action="{{ url_for('admin_delete_event', event_id=event.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('确定要删除这个项目吗？相关的报名记录也会被删除。')">删除</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>暂无运动项目</p>
+        <a href="{{ url_for('admin_add_event') }}" class="btn btn-primary" style="margin-top: 15px;">添加第一个项目</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

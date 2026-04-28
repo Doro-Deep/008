@@ -1,0 +1,78 @@
+{% extends "admin/base.html" %}
+
+{% block title %}首页 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>欢迎回来，管理员！</h1>
+</div>
+
+<div class="dashboard-grid">
+    <div class="dashboard-card">
+        <h3>注册学生数</h3>
+        <div class="count">{{ total_users }}</div>
+    </div>
+    <div class="dashboard-card">
+        <h3>运动项目数</h3>
+        <div class="count">{{ total_events }}</div>
+    </div>
+    <div class="dashboard-card">
+        <h3>待审核报名</h3>
+        <div class="count">{{ pending_registrations }}</div>
+    </div>
+    <div class="dashboard-card">
+        <h3>已录入成绩</h3>
+        <div class="count">{{ total_results }}</div>
+    </div>
+</div>
+
+<div class="page-section">
+    <h2>最近报名记录</h2>
+    {% if recent_registrations %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>学生姓名</th>
+                    <th>项目名称</th>
+                    <th>报名时间</th>
+                    <th>状态</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for reg in recent_registrations %}
+                <tr>
+                    <td>{{ reg.user.name }}</td>
+                    <td>{{ reg.event.event_name }}</td>
+                    <td>{{ reg.register_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if reg.status == '待审核' %}
+                        <span class="badge badge-pending">{{ reg.status }}</span>
+                        {% elif reg.status == '已通过' %}
+                        <span class="badge badge-approved">{{ reg.status }}</span>
+                        {% else %}
+                        <span class="badge badge-rejected">{{ reg.status }}</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>暂无报名记录</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="page-section">
+    <h2>快速操作</h2>
+    <div style="display: flex; gap: 15px; flex-wrap: wrap;">
+        <a href="{{ url_for('admin_add_event') }}" class="btn btn-primary">添加新项目</a>
+        <a href="{{ url_for('admin_registrations', status='待审核') }}" class="btn btn-info">审核报名</a>
+        <a href="{{ url_for('admin_results') }}" class="btn btn-success">录入成绩</a>
+        <a href="{{ url_for('admin_rankings') }}" class="btn btn-warning">查看排名</a>
+    </div>
+</div>
+{% endblock %}
