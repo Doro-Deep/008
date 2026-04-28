@@ -109,12 +109,26 @@ def student_events():
     if current_user.is_admin():
         return redirect(url_for('admin_dashboard'))
     
-    events = Event.query.filter_by(status='报名中').all()
+    today = datetime.now().date()
+    
+    all_open_events = Event.query.filter_by(status='报名中').all()
+    
+    available_events = []
+    expired_events = []
+    
+    for event in all_open_events:
+        if event.event_date and event.event_date < today:
+            expired_events.append(event)
+        else:
+            available_events.append(event)
+    
     my_registrations = {r.event_id: r.status for r in Registration.query.filter_by(user_id=current_user.id).all()}
     
     return render_template('student/events.html',
-                          events=events,
-                          my_registrations=my_registrations)
+                          events=available_events,
+                          expired_events=expired_events,
+                          my_registrations=my_registrations,
+                          today=today)
 
 @app.route('/student/register_event/<int:event_id>', methods=['POST'])
 @login_required
@@ -126,6 +140,11 @@ def register_event(event_id):
     
     if event.status != '报名中':
         flash('该项目已截止报名', 'danger')
+        return redirect(url_for('student_events'))
+    
+    today = datetime.now().date()
+    if event.event_date and event.event_date < today:
+        flash(f'该项目比赛日期（{event.event_date.strftime("%Y-%m-%d")}）已过，无法继续报名', 'danger')
         return redirect(url_for('student_events'))
     
     if event.is_full():
@@ -341,6 +360,21 @@ def admin_delete_event(event_id):
     
     event = Event.query.get_or_404(event_id)
     
+    registration_count = Registration.query.filter_by(event_id=event_id).count()
+    
+    if registration_count > 0:
+        result_count = db.session.query(Result).join(
+            Registration, Result.registration_id == Registration.id
+        ).filter(Registration.event_id == event_id).count()
+        
+        flash(
+            f'警告：该项目已有 {registration_count} 条报名记录' +
+            (f'和 {result_count} 条成绩记录' if result_count > 0 else '') +
+            '，删除后这些数据将无法恢复！请先移除相关报名后再删除，或确认要强制删除。',
+            'danger'
+        )
+        return redirect(url_for('admin_events'))
+    
     db.session.delete(event)
     db.session.commit()
     
@@ -521,14 +555,21 @@ def admin_calculate_rankings(event_id):
         Result.score.isnot(None)
     ).all()
     
-    sorted_results = sorted(results, key=lambda x: x[0].score)
+    event_type = event.event_type
+    
+    if event_type == '径赛':
+        sorted_results = sorted(results, key=lambda x: x[0].score)
+        sort_info = '（时间越短排名越靠前）'
+    else:
+        sorted_results = sorted(results, key=lambda x: x[0].score, reverse=True)
+        sort_info = '（距离/分数越高排名越靠前）'
     
     for rank, (result, registration) in enumerate(sorted_results, 1):
         result.rank = rank
     
     db.session.commit()
     
-    flash('排名计算完成', 'success')
+    flash(f'排名计算完成{sort_info}', 'success')
     return redirect(url_for('admin_rankings', event=event_id))
 
 @app.route('/admin/users')
