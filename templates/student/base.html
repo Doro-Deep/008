@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}学生端 - 校园运动会报名管理系统{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <div class="logo">🏃 校园运动会</div>
+            <div class="nav-links">
+                <a href="{{ url_for('student_dashboard') }}" class="{% if request.endpoint == 'student_dashboard' %}active{% endif %}">首页</a>
+                <a href="{{ url_for('student_events') }}" class="{% if request.endpoint == 'student_events' %}active{% endif %}">赛事报名</a>
+                <a href="{{ url_for('student_my_registrations') }}" class="{% if request.endpoint == 'student_my_registrations' %}active{% endif %}">我的报名</a>
+                <a href="{{ url_for('student_schedule') }}" class="{% if request.endpoint == 'student_schedule' %}active{% endif %}">赛程安排</a>
+                <a href="{{ url_for('student_results') }}" class="{% if request.endpoint == 'student_results' %}active{% endif %}">比赛成绩</a>
+            </div>
+            <div class="user-info">
+                <span>👤 {{ current_user.name }}</span>
+                <a href="{{ url_for('logout') }}" class="btn btn-sm btn-secondary">退出登录</a>
+            </div>
+        </nav>
+        
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+        
+        {% block content %}{% endblock %}
+    </div>
+    
+    <script>
+        setTimeout(function() {
+            var alerts = document.querySelectorAll('.alert');
+            alerts.forEach(function(alert) {
+                alert.style.opacity = '0';
+                setTimeout(function() {
+                    alert.style.display = 'none';
+                }, 500);
+            });
+        }, 3000);
+    </script>
+</body>
+</html>

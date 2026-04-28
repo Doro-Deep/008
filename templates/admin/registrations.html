@@ -1,0 +1,81 @@
+{% extends "admin/base.html" %}
+
+{% block title %}报名审核 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>报名审核</h1>
+</div>
+
+<div class="page-section">
+    <h2>筛选</h2>
+    <div class="filter-form">
+        <form method="GET" action="{{ url_for('admin_registrations') }}">
+            <select name="status" onchange="this.form.submit()">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>全部状态</option>
+                <option value="待审核" {% if status_filter == '待审核' %}selected{% endif %}>待审核</option>
+                <option value="已通过" {% if status_filter == '已通过' %}selected{% endif %}>已通过</option>
+                <option value="已拒绝" {% if status_filter == '已拒绝' %}selected{% endif %}>已拒绝</option>
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="page-section">
+    <h2>报名列表</h2>
+    
+    {% if registrations %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>学生姓名</th>
+                    <th>学号</th>
+                    <th>班级</th>
+                    <th>项目名称</th>
+                    <th>项目类型</th>
+                    <th>报名时间</th>
+                    <th>状态</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registration, user, event in registrations %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.class_name or '未填写' }}</td>
+                    <td>{{ event.event_name }}</td>
+                    <td><span class="badge badge-info">{{ event.event_type }}</span></td>
+                    <td>{{ registration.register_time.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>
+                        {% if registration.status == '待审核' %}
+                        <span class="badge badge-pending">{{ registration.status }}</span>
+                        {% elif registration.status == '已通过' %}
+                        <span class="badge badge-approved">{{ registration.status }}</span>
+                        {% else %}
+                        <span class="badge badge-rejected">{{ registration.status }}</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if registration.status == '待审核' %}
+                        <form action="{{ url_for('admin_review_registration', registration_id=registration.id) }}" method="POST" style="display: inline;">
+                            <button type="submit" name="action" value="approve" class="btn btn-sm btn-success">通过</button>
+                            <button type="submit" name="action" value="reject" class="btn btn-sm btn-danger" style="margin-left: 5px;">拒绝</button>
+                        </form>
+                        {% else %}
+                        <span style="color: #999;">已处理</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>暂无报名记录</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

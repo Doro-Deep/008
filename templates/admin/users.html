@@ -1,0 +1,46 @@
+{% extends "admin/base.html" %}
+
+{% block title %}用户管理 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>用户管理</h1>
+</div>
+
+<div class="page-section">
+    <h2>学生用户列表</h2>
+    
+    {% if users %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>学号</th>
+                    <th>姓名</th>
+                    <th>性别</th>
+                    <th>班级</th>
+                    <th>注册时间</th>
+                    <th>报名项目数</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for user in users %}
+                <tr>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.gender }}</td>
+                    <td>{{ user.class_name or '未填写' }}</td>
+                    <td>{{ user.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                    <td>{{ user.registrations|length }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>暂无注册学生</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

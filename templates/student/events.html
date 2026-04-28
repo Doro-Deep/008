@@ -1,0 +1,131 @@
+{% extends "student/base.html" %}
+
+{% block title %}赛事报名 - 校园运动会报名管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>赛事报名</h1>
+</div>
+
+<div class="page-section">
+    <h2>可报名项目</h2>
+    
+    {% if events %}
+        {% for event in events %}
+        <div class="event-card">
+            <div class="event-header">
+                <div>
+                    <div class="event-name">{{ event.event_name }}</div>
+                    <div style="margin-top: 5px;">
+                        <span class="badge badge-info">{{ event.event_type }}</span>
+                        <span class="badge" style="background: #e3f2fd; color: #1976d2;">{{ event.gender }}</span>
+                    </div>
+                </div>
+                <div>
+                    <span class="badge badge-open">{{ event.status }}</span>
+                </div>
+            </div>
+            
+            <div class="event-meta">
+                <div class="meta-item">
+                    <span>📍</span>
+                    <span>{{ event.location or '待定' }}</span>
+                </div>
+                <div class="meta-item">
+                    <span>📅</span>
+                    <span>{{ event.event_date.strftime('%Y-%m-%d') if event.event_date else '待定' }}</span>
+                </div>
+                <div class="meta-item">
+                    <span>⏰</span>
+                    <span>{{ event.event_time.strftime('%H:%M') if event.event_time else '待定' }}</span>
+                </div>
+                <div class="meta-item">
+                    <span>👥</span>
+                    <span class="participants-info">
+                        已报名: {{ event.get_current_participants() }} / {{ event.max_participants }}
+                    </span>
+                </div>
+            </div>
+            
+            {% if event.description %}
+            <div style="margin-bottom: 15px; color: #666; font-size: 14px;">
+                <strong>项目说明：</strong>{{ event.description }}
+            </div>
+            {% endif %}
+            
+            <div class="event-actions">
+                {% if event.id in my_registrations %}
+                    {% set reg_status = my_registrations[event.id] %}
+                    {% if reg_status == '待审核' %}
+                    <span class="badge badge-pending">已报名，待审核</span>
+                    {% elif reg_status == '已通过' %}
+                    <span class="badge badge-approved">已通过</span>
+                    {% else %}
+                    <span class="badge badge-rejected">已拒绝</span>
+                    {% endif %}
+                {% else %}
+                    {% if event.is_full() %}
+                    <span class="badge" style="background: #ffebee; color: #c62828;">报名已满</span>
+                    {% elif event.gender != '男女不限' and event.gender != current_user.gender %}
+                    <span class="badge" style="background: #fff3e0; color: #ef6c00;">仅限{{ event.gender }}生</span>
+                    {% else %}
+                    <form action="{{ url_for('register_event', event_id=event.id) }}" method="POST" style="display: inline;">
+                        <button type="submit" class="btn btn-primary btn-sm">立即报名</button>
+                    </form>
+                    {% endif %}
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    {% else %}
+    <div class="empty-state">
+        <p>暂无可报名的项目</p>
+    </div>
+    {% endif %}
+</div>
+
+{% if expired_events %}
+<div class="page-section">
+    <h2>已过期项目（无法报名）</h2>
+    <div class="alert alert-warning">
+        以下项目的比赛日期已过，无法继续报名。
+    </div>
+    
+    {% for event in expired_events %}
+    <div class="event-card" style="opacity: 0.7;">
+        <div class="event-header">
+            <div>
+                <div class="event-name">{{ event.event_name }}</div>
+                <div style="margin-top: 5px;">
+                    <span class="badge badge-info">{{ event.event_type }}</span>
+                    <span class="badge" style="background: #e3f2fd; color: #1976d2;">{{ event.gender }}</span>
+                </div>
+            </div>
+            <div>
+                <span class="badge" style="background: #ffebee; color: #c62828;">已过期</span>
+            </div>
+        </div>
+        
+        <div class="event-meta">
+            <div class="meta-item">
+                <span>📍</span>
+                <span>{{ event.location or '待定' }}</span>
+            </div>
+            <div class="meta-item">
+                <span>📅</span>
+                <span style="color: #c62828;">{{ event.event_date.strftime('%Y-%m-%d') if event.event_date else '待定' }}</span>
+            </div>
+            <div class="meta-item">
+                <span>⏰</span>
+                <span>{{ event.event_time.strftime('%H:%M') if event.event_time else '待定' }}</span>
+            </div>
+        </div>
+        
+        <div class="event-actions">
+            <span style="color: #999;">比赛日期已过，无法报名</span>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

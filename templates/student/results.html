@@ -1,0 +1,67 @@
+{% extends "student/base.html" %}
+
+{% block title %}比赛成绩 - 校园运动会报名管理系统{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>比赛成绩</h1>
+</div>
+
+<div class="page-section">
+    <h2>我的成绩</h2>
+    
+    {% if my_results %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>项目名称</th>
+                    <th>项目类型</th>
+                    <th>比赛日期</th>
+                    <th>成绩</th>
+                    <th>排名</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registration, event, result in my_results %}
+                <tr>
+                    <td>{{ event.event_name }}</td>
+                    <td><span class="badge badge-info">{{ event.event_type }}</span></td>
+                    <td>{{ event.event_date.strftime('%Y-%m-%d') if event.event_date else '待定' }}</td>
+                    <td>
+                        {% if result and result.score_text %}
+                        {{ result.score_text }}
+                        {% elif result and result.score %}
+                        {{ result.score }}
+                        {% else %}
+                        <span style="color: #999;">暂无成绩</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result and result.rank %}
+                        <div class="ranking-card">
+                            <div class="rank-number">{{ result.rank }}</div>
+                            <div class="rank-info">
+                                {% if result.rank == 1 %}🏆 金牌
+                                {% elif result.rank == 2 %}🥈 银牌
+                                {% elif result.rank == 3 %}🥉 铜牌
+                                {% else %}第 {{ result.rank }} 名
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <span style="color: #999;">暂无排名</span>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>暂无比赛成绩记录</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

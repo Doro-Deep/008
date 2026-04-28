@@ -1,0 +1,105 @@
+{% extends "admin/base.html" %}
+
+{% block title %}排名统计 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>排名统计</h1>
+</div>
+
+<div class="page-section">
+    <h2>选择项目</h2>
+    <div class="filter-form">
+        <form method="GET" action="{{ url_for('admin_rankings') }}">
+            <select name="event" onchange="this.form.submit()">
+                <option value="all" {% if event_filter == 'all' %}selected{% endif %}>请选择项目</option>
+                {% for event in events %}
+                <option value="{{ event.id }}" {% if event_filter == event.id|string %}selected{% endif %}>{{ event.event_name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+{% if rankings %}
+<div class="page-section">
+    <h2>{{ rankings.event.event_name }} - 排名统计</h2>
+    
+    <div style="margin-bottom: 20px;">
+        <form action="{{ url_for('admin_calculate_rankings', event_id=rankings.event.id) }}" method="POST" style="display: inline;">
+            <button type="submit" class="btn btn-primary" onclick="return confirm('确定要重新计算排名吗？这将根据成绩数值自动排序。')">
+                🔄 自动计算排名
+            </button>
+        </form>
+        <small style="color: #666; margin-left: 10px;">根据成绩数值从小到大排序（时间越短/距离越短排名越靠前）</small>
+    </div>
+    
+    {% if rankings.results %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>排名</th>
+                    <th>学生姓名</th>
+                    <th>学号</th>
+                    <th>班级</th>
+                    <th>成绩</th>
+                    <th>获奖</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for result, registration, user in rankings.results %}
+                <tr>
+                    <td>
+                        {% if result.rank %}
+                        <div class="ranking-card" style="margin: 0;">
+                            <div class="rank-number" style="font-size: 28px;">{{ result.rank }}</div>
+                        </div>
+                        {% else %}
+                        <span style="color: #999;">未排名</span>
+                        {% endif %}
+                    </td>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.class_name or '未填写' }}</td>
+                    <td>
+                        {% if result.score_text %}
+                        {{ result.score_text }}
+                        {% elif result.score %}
+                        {{ result.score }}
+                        {% else %}
+                        <span style="color: #999;">无成绩</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if result.rank == 1 %}
+                        <span style="font-size: 20px;">🏆</span> 金牌
+                        {% elif result.rank == 2 %}
+                        <span style="font-size: 20px;">🥈</span> 银牌
+                        {% elif result.rank == 3 %}
+                        <span style="font-size: 20px;">🥉</span> 铜牌
+                        {% elif result.rank %}
+                        第 {{ result.rank }} 名
+                        {% else %}
+                        -
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>该项目暂无成绩记录</p>
+    </div>
+    {% endif %}
+</div>
+{% else %}
+<div class="page-section">
+    <div class="empty-state">
+        <p>请选择一个项目查看排名</p>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

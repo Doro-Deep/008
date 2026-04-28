@@ -1,0 +1,84 @@
+{% extends "admin/base.html" %}
+
+{% block title %}成绩录入 - 管理员后台{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>成绩录入</h1>
+</div>
+
+<div class="page-section">
+    <h2>筛选项目</h2>
+    <div class="filter-form">
+        <form method="GET" action="{{ url_for('admin_results') }}">
+            <select name="event" onchange="this.form.submit()">
+                <option value="all" {% if event_filter == 'all' %}selected{% endif %}>全部项目</option>
+                {% for event in events %}
+                <option value="{{ event.id }}" {% if event_filter == event.id|string %}selected{% endif %}>{{ event.event_name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+    </div>
+</div>
+
+<div class="page-section">
+    <h2>已通过报名列表</h2>
+    
+    {% if approved_registrations %}
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>学生姓名</th>
+                    <th>学号</th>
+                    <th>班级</th>
+                    <th>项目名称</th>
+                    <th>成绩</th>
+                    <th>排名</th>
+                    <th>操作</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for registration, user, event in approved_registrations %}
+                <tr>
+                    <td>{{ user.name }}</td>
+                    <td>{{ user.username }}</td>
+                    <td>{{ user.class_name or '未填写' }}</td>
+                    <td>{{ event.event_name }}</td>
+                    <td>
+                        {% if registration.result %}
+                            {% if registration.result.score_text %}
+                            {{ registration.result.score_text }}
+                            {% elif registration.result.score %}
+                            {{ registration.result.score }}
+                            {% else %}
+                            <span style="color: #999;">已录入</span>
+                            {% endif %}
+                        {% else %}
+                        <span style="color: #999;">未录入</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if registration.result and registration.result.rank %}
+                        <span class="badge badge-success">第 {{ registration.result.rank }} 名</span>
+                        {% else %}
+                        <span style="color: #999;">未排名</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('admin_enter_result', registration_id=registration.id) }}" class="btn btn-sm btn-primary">
+                            {% if registration.result %}修改成绩{% else %}录入成绩{% endif %}
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-state">
+        <p>暂无可录入成绩的报名记录</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
